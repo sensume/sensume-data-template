@@ -1,0 +1,28 @@
+# Copy to <data repo>/.github/workflows/build-index.yml. The work is done by the public action sensume/build-index
+# (https://github.com/sensume/build-index), whose copy of the script is synced from this repo with scripts/sync-build-index.ts.
+name: build-index
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, deleted, labeled, unlabeled]
+  label:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *' # nightly, in case an event was missed
+
+# one run at a time; a newer event waits for the running one, then rebuilds from the then-current issues
+concurrency:
+  group: build-index
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: sensume/build-index@v1
